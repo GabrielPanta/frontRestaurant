@@ -49,6 +49,7 @@
             <span>Ticket: #{{ pedidoSeleccionado.id }}</span>
             <span>Fecha: {{ pedidoSeleccionado.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
             <span>Mesa: {{ pedidoSeleccionado.mesa?.numero }}</span>
+            <span *ngIf="pedidoSeleccionado.mozo?.nombre">Mozo: {{ pedidoSeleccionado.mozo.nombre }}</span>
             <span>Estado: {{ pedidoSeleccionado.estado }}</span>
           </div>
           <div class="divider">-------------------------------</div>
@@ -77,11 +78,11 @@
           <div class="divider">-------------------------------</div>
           <div class="summary-line-print">
             <span>OP. GRAVADA</span>
-            <span>S/ {{ (pedidoSeleccionado.total * 0.82) | number:'1.2-2' }}</span>
+            <span>S/ {{ (pedidoSeleccionado.total / 1.18) | number:'1.2-2' }}</span>
           </div>
           <div class="summary-line-print">
             <span>I.G.V. (18%)</span>
-            <span>S/ {{ (pedidoSeleccionado.total * 0.18) | number:'1.2-2' }}</span>
+            <span>S/ {{ (pedidoSeleccionado.total - (pedidoSeleccionado.total / 1.18)) | number:'1.2-2' }}</span>
           </div>
           <div class="summary-line-print total-line">
             <span>TOTAL A PAGAR</span>

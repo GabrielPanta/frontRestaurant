@@ -58,7 +58,11 @@ export class MenuAdminComponent implements OnInit {
 
   eliminar(id?: number) {
     if (!id) return;
-    this.service.eliminar(id).subscribe(() => this.cargar());
+    if (!confirm('¿Seguro que deseas eliminar este plato?')) return;
+    this.service.eliminar(id).subscribe({
+      next: () => this.cargar(),
+      error: err => alert(err.error?.message || err.error?.error || 'No se pudo eliminar el plato')
+    });
   }
 
   cancelar() {

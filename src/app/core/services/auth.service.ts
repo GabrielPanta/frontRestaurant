@@ -4,6 +4,21 @@ import { BehaviorSubject, tap } from 'rxjs';
 import { LoginRequest, LoginResponse } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
 
+export function isTokenExpired(token: string | null): boolean {
+  if (!token) return true;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
@@ -39,7 +54,14 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token || isTokenExpired(token)) {
+      if (token) {
+        this.logout();
+      }
+      return false;
+    }
+    return true;
   }
   
   isAdmin(): boolean {

@@ -25,6 +25,150 @@
 .brand .icon { font-size: 32px; }
 .brand h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.025em; }
 
+.kds-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kds-tab {
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kds-tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.kds-tab.active {
+  background: #1e293b;
+  color: white;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.tab-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tab-count.cooking {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+}
+
+.tab-count.delivered {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.tab-count.cancelled {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.ticket-delivered {
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.ticket-cancelled {
+  border-color: rgba(239, 68, 68, 0.7);
+}
+
+.ticket-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.status-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.status-tag.delivered {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.status-tag.cancelled {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.item-row .qty.delivered {
+  background: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+}
+
+.item-row .qty.cancelled {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+.item-row .name.cancelled {
+  text-decoration: line-through;
+  color: #fca5a5;
+}
+
+.check-done {
+  color: #34d399;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.cancelled-inline-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px dashed rgba(239, 68, 68, 0.6);
+}
+
+.cancelled-inline-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fca5a5;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.cancelled-row {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom-color: rgba(239, 68, 68, 0.2);
+}
+
+.cancelled-row:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.empty-cancel-msg {
+  color: #94a3b8;
+  font-size: 13px;
+  font-style: italic;
+}
+
 .kds-stats .stat-item {
   background: rgba(255, 255, 255, 0.05);
   padding: 8px 20px;
@@ -71,6 +215,13 @@
 }
 
 .order-id { font-size: 20px; font-weight: 800; display: block; }
+.header-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
 .mesa-badge { 
   background: rgba(255, 255, 255, 0.1);
   padding: 2px 8px;
@@ -78,6 +229,25 @@
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
+}
+.mozo-badge {
+  background: rgba(139, 92, 246, 0.25);
+  color: #ddd6fe;
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.adicional-badge {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde047;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
 }
 
 .timer {
@@ -183,6 +353,31 @@
   font-weight: 600;
   color: #e2e8f0;
   line-height: 1.2;
+  flex: 1;
+}
+
+.btn-item-ready {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.btn-item-ready:hover:not(:disabled) {
+  background: #10b981;
+  color: white;
+  transform: scale(1.04);
+}
+
+.btn-item-ready:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* FOOTER */

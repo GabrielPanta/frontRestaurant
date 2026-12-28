@@ -1,3 +1,55 @@
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.view-filter {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  gap: 4px;
+}
+
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-btn.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.mozo-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.empty-mesas-msg {
+  background: white;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
 .mesa-wrapper {
   display: flex;
   flex-direction: column;
@@ -5,7 +57,7 @@
 }
 
 .mesa-card {
-  height: 140px;
+  height: 145px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -37,6 +89,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 
 .active-badge.pending {
@@ -55,6 +108,24 @@
   background: #bbf7d0;
   color: #15803d;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.active-badge.ready-pulse {
+  background: #fef08a;
+  color: #14532d;
+  border: 1.5px solid #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  animation: pulse-ready 1.6s infinite;
+}
+
+.mesa-card.has-ready-dishes {
+  box-shadow: 0 0 0 3px #22c55e, 0 12px 20px -4px rgba(34, 197, 94, 0.35);
+}
+
+@keyframes pulse-ready {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 
 .status-pill {
@@ -104,14 +175,31 @@
   transition: all 0.2s;
 }
 
-.action-btn:hover {
+.action-btn:hover:not(:disabled) {
   background: #f1f5f9;
   transform: translateY(-2px);
+}
+
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: #f8fafc;
 }
 
 .action-btn.delete {
   color: var(--danger);
   border-color: #fee2e2;
+}
+
+.btn-cancel-order {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.btn-cancel-order:hover {
+  background: #dc2626;
+  color: white;
 }
 
 .section-title {
@@ -158,7 +246,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
+  padding: 12px 14px;
   background: white;
   border-radius: 12px;
   border: 1px solid #f1f5f9;
@@ -166,9 +254,181 @@
   transition: all 0.2s ease;
 }
 
+.item-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.item-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit-price {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.subtotal {
+  text-align: right;
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .order-item-card:hover {
   border-color: #cbd5e1;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.order-list {
+  padding: 10px;
+}
+
+.order-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 6px 0 8px;
+}
+
+.order-group-label.pending {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.order-group-label.cooking {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.order-group-label.ready-pickup {
+  background: #bbf7d0;
+  color: #14532d;
+  border: 1px solid #4ade80;
+}
+
+.order-group-label.ready {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.order-item-card.ready-pickup {
+  border-left: 4px solid #16a34a;
+  background: #ecfdf5;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12);
+}
+
+.btn-mini-served {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #86efac;
+  background: #16a34a;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-mini-served:hover {
+  background: #15803d;
+}
+
+.order-item-card.pending {
+  border-left: 4px solid #f59e0b;
+}
+
+.order-item-card.cooking {
+  border-left: 4px solid #0ea5e9;
+  background: #f8fafc;
+}
+
+.order-item-card.ready {
+  border-left: 4px solid #10b981;
+  background: #f0fdf4;
+  opacity: 0.9;
+}
+
+.qty-readonly {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.qty-readonly.ready {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.item-actions-sent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-mini-cancel {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-mini-cancel:hover {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+}
+
+.item-note-readonly {
+  font-size: 12px;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-style: italic;
+}
+
+/* Ocultar el ticket de pre-cuenta en pantalla normal */
+.ticket-printable {
+  display: none;
 }
 
 .item-notes-input-wrapper {
@@ -331,7 +591,8 @@
 
   /* Mostrar solo el contenedor del ticket y sus hijos */
   .ticket-printable, 
-  .ticket-printable * {
+  .ticket-printable *,
+  .ticket-printable footer {
     visibility: visible !important;
     display: block !important;
   }
@@ -342,9 +603,15 @@
   }
 
   /* Excepciones para tablas y flexbox dentro del ticket */
-  .ticket-info-grid, 
+  .ticket-info-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
   .summary-line-print {
     display: flex !important;
+    justify-content: space-between !important;
   }
 
   .items-table-print {

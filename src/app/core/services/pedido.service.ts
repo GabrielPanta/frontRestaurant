@@ -43,12 +43,38 @@ export class PedidoService {
     );
   }
 
+  cambiarEstadoDetalle(detalleId: number, estado: string) {
+    return this.http.put<any>(
+      `${this.apiUrl}/detalles/${detalleId}/estado`,
+      null,
+      { params: { estado } }
+    );
+  }
+
+  detallesListos() {
+    return this.http.get<any[]>(`${this.apiUrl}/detalles/listos`);
+  }
+
+  cancelarDetalle(detalleId: number, cantidad: number = 1) {
+    return this.http.delete<any>(`${this.apiUrl}/detalles/${detalleId}`, {
+      params: { cantidad }
+    });
+  }
+
   listarItems(pedidoId: number) {
     return this.http.get<any[]>(`${this.apiUrl}/${pedidoId}/items`);
   }
 
   pedidosCocina() {
     return this.http.get<any[]>(`${this.apiUrl}/cocina`);
+  }
+
+  pedidosCocinaEntregados() {
+    return this.http.get<any[]>(`${this.apiUrl}/cocina/entregados`);
+  }
+
+  pedidosCocinaCancelados() {
+    return this.http.get<any[]>(`${this.apiUrl}/cocina/cancelados`);
   }
 
   cambiarEstado(pedidoId: number, estado: string) {
@@ -65,6 +91,10 @@ export class PedidoService {
 
   cerrarPedido(id: number) {
     return this.http.put(`${this.apiUrl}/${id}/cerrar`, {});
+  }
+
+  cancelarPedido(id: number) {
+    return this.http.put(`${this.apiUrl}/${id}/cancelar`, {});
   }
 
   crearPedidoConItems(request: any) {
