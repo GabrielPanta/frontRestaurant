@@ -50,7 +50,12 @@
           <div class="id-area">
             <span class="order-id">#{{ pedido.id }}</span>
             <div class="header-badges">
-              <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              <span class="takeaway-badge" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaBadge1">
+                🛍️ PARA LLEVAR · {{ pedido.nombreCliente || 'Cliente' }}
+              </span>
+              <ng-template #mesaBadge1>
+                <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              </ng-template>
               <span class="mozo-badge" *ngIf="pedido.mozo?.nombre">👤 {{ pedido.mozo.nombre }}</span>
               <span class="adicional-badge" *ngIf="esAdicional(pedido.id)">
                 ✅ {{ cantidadListos(pedido.id) }} ya listo{{ cantidadListos(pedido.id) === 1 ? '' : 's' }}
@@ -119,7 +124,12 @@
           <div class="id-area">
             <span class="order-id">#{{ pedido.id }}</span>
             <div class="header-badges">
-              <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              <span class="takeaway-badge" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaBadge2">
+                🛍️ PARA LLEVAR · {{ pedido.nombreCliente || 'Cliente' }}
+              </span>
+              <ng-template #mesaBadge2>
+                <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              </ng-template>
               <span class="mozo-badge" *ngIf="pedido.mozo?.nombre">👤 {{ pedido.mozo.nombre }}</span>
               <span class="status-tag delivered">
                 {{ pedido.estado === 'CERRADO' ? '💰 COBRADO' : '✅ LISTO' }}
@@ -164,7 +174,12 @@
           <div class="id-area">
             <span class="order-id">#{{ pedido.id }}</span>
             <div class="header-badges">
-              <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              <span class="takeaway-badge" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaBadge3">
+                🛍️ PARA LLEVAR · {{ pedido.nombreCliente || 'Cliente' }}
+              </span>
+              <ng-template #mesaBadge3>
+                <span class="mesa-badge">Mesa {{ pedido.mesa?.numero }}</span>
+              </ng-template>
               <span class="mozo-badge" *ngIf="pedido.mozo?.nombre">👤 {{ pedido.mozo.nombre }}</span>
               <span class="status-tag cancelled">
                 {{ pedido.estado === 'CANCELADO' ? '❌ PEDIDO ANULADO' : '⚠️ PLATO CANCELADO' }}

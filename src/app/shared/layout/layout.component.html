@@ -30,6 +30,10 @@
           <span class="m-icon">🪑</span>
           <span class="m-label" *ngIf="!sidebarCollapsed">Mesas</span>
         </a>
+        <a routerLink="/admin/para-llevar" routerLinkActive="active" title="Para Llevar">
+          <span class="m-icon">🛍️</span>
+          <span class="m-label" *ngIf="!sidebarCollapsed">Para Llevar</span>
+        </a>
         <a routerLink="/admin/pedidos" routerLinkActive="active" title="Cocina">
           <span class="m-icon">🍳</span>
           <span class="m-label" *ngIf="!sidebarCollapsed">Pedidos Cocina</span>
@@ -51,6 +55,10 @@
           <span class="m-icon">🪑</span>
           <span class="m-label" *ngIf="!sidebarCollapsed">Mesas</span>
         </a>
+        <a routerLink="/mozo/para-llevar" routerLinkActive="active" title="Para Llevar">
+          <span class="m-icon">🛍️</span>
+          <span class="m-label" *ngIf="!sidebarCollapsed">Para Llevar</span>
+        </a>
       </ng-container>
 
       <!-- COCINA -->
@@ -68,6 +76,10 @@
         <a routerLink="/cajero/pedido" routerLinkActive="active" title="Cobros">
           <span class="m-icon">💰</span>
           <span class="m-label" *ngIf="!sidebarCollapsed">Cobros</span>
+        </a>
+        <a routerLink="/cajero/para-llevar" routerLinkActive="active" title="Para Llevar">
+          <span class="m-icon">🛍️</span>
+          <span class="m-label" *ngIf="!sidebarCollapsed">Para Llevar</span>
         </a>
       </ng-container>
     </nav>

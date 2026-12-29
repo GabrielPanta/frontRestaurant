@@ -37,7 +37,9 @@ export class LoginComponent {
         else if (res.rol === 'CAJERO') this.router.navigate(['/cajero']);
         else this.router.navigate(['/']);
       },
-      error: () => this.error = 'Credenciales incorrectas'
+      error: (err) => {
+        this.error = err.error?.message || err.error?.error || 'Credenciales incorrectas';
+      }
     });
   }
 }

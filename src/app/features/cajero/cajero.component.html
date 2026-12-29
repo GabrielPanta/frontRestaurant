@@ -18,8 +18,15 @@
            [class.active]="pedidoSeleccionado?.id === pedido.id"
            (click)="seleccionarPedido(pedido)">
         <div class="order-info">
-          <span class="mesa-num">Mesa {{ pedido.mesa?.numero }}</span>
-          <span class="pedido-id">#{{ pedido.id }}</span>
+          <span class="mesa-num" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaNum">
+            🛍️ {{ pedido.nombreCliente || 'Para Llevar' }}
+          </span>
+          <ng-template #mesaNum>
+            <span class="mesa-num">Mesa {{ pedido.mesa?.numero }}</span>
+          </ng-template>
+          <span class="pedido-id">
+            #{{ pedido.id }}{{ (pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa) ? ' · Para llevar' : '' }}
+          </span>
         </div>
         <div class="order-total">
           S/ {{ pedido.total | number:'1.2-2' }}
@@ -48,7 +55,13 @@
           <div class="ticket-info-grid">
             <span>Ticket: #{{ pedidoSeleccionado.id }}</span>
             <span>Fecha: {{ pedidoSeleccionado.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
-            <span>Mesa: {{ pedidoSeleccionado.mesa?.numero }}</span>
+            <ng-container *ngIf="pedidoSeleccionado.tipoPedido === 'PARA_LLEVAR' || !pedidoSeleccionado.mesa; else ticketMesa">
+              <span>Tipo: PARA LLEVAR</span>
+              <span>Cliente: {{ pedidoSeleccionado.nombreCliente || 'Cliente' }}</span>
+            </ng-container>
+            <ng-template #ticketMesa>
+              <span>Mesa: {{ pedidoSeleccionado.mesa?.numero }}</span>
+            </ng-template>
             <span *ngIf="pedidoSeleccionado.mozo?.nombre">Mozo: {{ pedidoSeleccionado.mozo.nombre }}</span>
             <span>Estado: {{ pedidoSeleccionado.estado }}</span>
           </div>

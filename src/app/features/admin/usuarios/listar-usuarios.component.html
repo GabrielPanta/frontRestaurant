@@ -14,26 +14,122 @@
           <th>Nombre</th>
           <th>Correo Electrónico</th>
           <th>Rol Asignado</th>
+          <th>Estado</th>
+          <th style="text-align: right;">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let u of usuarios">
-          <td><strong>{{ u.nombre }}</strong></td>
+        <tr *ngFor="let u of usuarios" [class.row-inactive]="!estaActivo(u)">
+          <td>
+            <strong>{{ u.nombre }}</strong>
+            <span class="self-tag" *ngIf="esUsuarioActual(u)">Tú</span>
+          </td>
           <td>{{ u.email }}</td>
           <td>
             <span class="badge" [ngClass]="{
               'badge-primary': u.rol === 'ADMIN',
               'badge-success': u.rol === 'MOZO',
-              'badge-warning': u.rol === 'COCINA'
+              'badge-warning': u.rol === 'COCINA',
+              'badge-info': u.rol === 'CAJERO'
             }">{{ u.rol }}</span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="estaActivo(u)" [class.inactive]="!estaActivo(u)">
+              {{ estaActivo(u) ? 'Activo' : 'Inhabilitado' }}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <div class="table-actions">
+              <button class="btn-table edit" (click)="abrirEdicion(u)" title="Editar usuario">
+                ✏️ Editar
+              </button>
+              <button
+                class="btn-table"
+                [class.disable]="estaActivo(u)"
+                [class.enable]="!estaActivo(u)"
+                [disabled]="esUsuarioActual(u)"
+                (click)="toggleEstado(u)"
+                [title]="esUsuarioActual(u) ? 'No puedes inhabilitar tu propia cuenta' : (estaActivo(u) ? 'Inhabilitar acceso' : 'Habilitar acceso')">
+                {{ estaActivo(u) ? '🚫 Inhabilitar' : '✅ Habilitar' }}
+              </button>
+              <button
+                class="btn-table delete"
+                [disabled]="esUsuarioActual(u)"
+                (click)="eliminarUsuario(u)"
+                [title]="esUsuarioActual(u) ? 'No puedes eliminar tu propia cuenta' : 'Eliminar usuario'">
+                🗑️
+              </button>
+            </div>
           </td>
         </tr>
         <tr *ngIf="usuarios.length === 0">
-          <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 40px;">
+          <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
             No hay usuarios registrados actualmente.
           </td>
         </tr>
       </tbody>
     </table>
+  </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div class="app-modal-backdrop" *ngIf="usuarioEditando">
+  <div class="app-modal" style="max-width: 500px;">
+    <header class="app-modal-header">
+      <h3 style="margin: 0;">Editar Usuario</h3>
+      <button class="btn-close-modal" (click)="cerrarModal()">×</button>
+    </header>
+
+    <form (ngSubmit)="guardarEdicion()">
+      <div class="app-modal-body">
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="formEdit.nombre"
+            name="nombre"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input
+            type="email"
+            class="form-input"
+            [(ngModel)]="formEdit.email"
+            name="email"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Rol</label>
+          <select
+            class="form-input"
+            [(ngModel)]="formEdit.rol"
+            name="rol"
+            [disabled]="esUsuarioActual(usuarioEditando)">
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Nueva contraseña <span style="font-weight: 400; color: var(--text-muted);">(opcional)</span></label>
+          <input
+            type="password"
+            class="form-input"
+            [(ngModel)]="formEdit.password"
+            name="password"
+            placeholder="Déjalo vacío para mantener la actual">
+        </div>
+      </div>
+
+      <footer class="app-modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </footer>
+    </form>
   </div>
 </div>

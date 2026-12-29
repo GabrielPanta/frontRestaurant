@@ -77,6 +77,10 @@ export class PedidoService {
     return this.http.get<any[]>(`${this.apiUrl}/cocina/cancelados`);
   }
 
+  pedidosParaLlevarActivos() {
+    return this.http.get<any[]>(`${this.apiUrl}/para-llevar/activos`);
+  }
+
   cambiarEstado(pedidoId: number, estado: string) {
     return this.http.put<any>(
       `${this.apiUrl}/${pedidoId}/estado`,
