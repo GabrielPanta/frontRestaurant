@@ -128,20 +128,20 @@
       <button class="btn-close" (click)="cerrarModal()">×</button>
     </header>
 
-    <div class="app-modal-body" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+    <div class="app-modal-body order-modal-body">
       <div class="menu-section">
         <h4 class="section-title">Nuestra Carta</h4>
-        
-        <div class="search-container" style="margin-bottom: 15px;">
-          <input 
-            type="text" 
-            class="form-input search-input" 
-            placeholder="🔍 Buscar plato..."
-            [(ngModel)]="filtroPlato"
-            style="width: 100%;">
-        </div>
 
-        <div class="scroll-list">
+        <div class="scroll-list menu-list">
+          <div class="search-container">
+            <input 
+              type="text" 
+              class="form-input search-input" 
+              placeholder="🔍 Buscar plato..."
+              [(ngModel)]="filtroPlato"
+              style="width: 100%;">
+          </div>
+
           <div class="list-item" *ngFor="let plato of platosFiltrados" (click)="agregarPlato(plato)">
             <div class="item-info">
               <span class="name">{{ plato.nombre }}</span>
@@ -166,7 +166,7 @@
               </div>
               <div class="item-bottom-row">
                 <div class="item-meta">
-                  <span class="qty-readonly ready">x{{ item.cantidad }}</span>
+                  <span class="qty-readonly pickup">x{{ item.cantidad }}</span>
                   <span class="unit-price">S/ {{ item.precio | number:'1.2-2' }} c/u</span>
                 </div>
                 <div class="item-actions-sent">

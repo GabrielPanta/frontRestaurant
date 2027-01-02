@@ -1,133 +1,378 @@
-<div class="pos-container" [class.loading]="loading">
-  
-  <!-- BARRA LATERAL IZQUIERDA: PEDIDOS PENDIENTES -->
-  <aside class="pos-sidebar">
-    <header class="section-header">
-      <h2>Pedidos Listos</h2>
-      <span class="badge">{{ pedidos.length }} pendientes</span>
-    </header>
+<div class="pos-shell">
+  <!-- BARRA SUPERIOR DE PESTAÑAS DE CAJA -->
+  <nav class="pos-tabs no-print">
+    <button class="pos-tab" [class.active]="tabActiva === 'COBRAR'" (click)="cambiarTab('COBRAR')">
+      💰 Por Cobrar
+      <span class="tab-pill">{{ pedidos.length }}</span>
+    </button>
+    <button class="pos-tab" [class.active]="tabActiva === 'BOLETAS'" (click)="cambiarTab('BOLETAS')">
+      🧾 Boletas Emitidas
+      <span class="tab-pill">{{ boletas.length }}</span>
+    </button>
+    <button class="pos-tab" [class.active]="tabActiva === 'CIERRE'" (click)="cambiarTab('CIERRE')">
+      🔐 Cierre de Caja
+    </button>
+  </nav>
 
-    <div class="orders-list">
-      <div *ngIf="pedidos.length === 0" class="empty-state">
-        <div class="icon">✨</div>
-        <p>No hay cobros pendientes</p>
-      </div>
+  <!-- TABS 1 Y 2: COBRAR Y BOLETAS EMITIDAS -->
+  <div class="pos-container" *ngIf="tabActiva !== 'CIERRE'" [class.loading]="loading || cargandoBoletas">
 
-      <div class="order-item" 
-           *ngFor="let pedido of pedidos" 
-           [class.active]="pedidoSeleccionado?.id === pedido.id"
-           (click)="seleccionarPedido(pedido)">
-        <div class="order-info">
-          <span class="mesa-num" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaNum">
-            🛍️ {{ pedido.nombreCliente || 'Para Llevar' }}
-          </span>
-          <ng-template #mesaNum>
-            <span class="mesa-num">Mesa {{ pedido.mesa?.numero }}</span>
-          </ng-template>
-          <span class="pedido-id">
-            #{{ pedido.id }}{{ (pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa) ? ' · Para llevar' : '' }}
-          </span>
-        </div>
-        <div class="order-total">
-          S/ {{ pedido.total | number:'1.2-2' }}
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- AREA PRINCIPAL: TICKET DE VENTA -->
-  <main class="pos-main">
-    <div *ngIf="!pedidoSeleccionado" class="no-selection">
-      <div class="pos-logo">💵</div>
-      <h3>Selecciona un pedido para cobrar</h3>
-      <p>Los pedidos que aparecen aquí ya han sido atendidos y están listos para el pago final.</p>
-    </div>
-
-    <div *ngIf="pedidoSeleccionado" class="ticket-container">
-      <div class="ticket-card">
-        <header class="ticket-header">
-          <div class="brand">RESTOBAR GUSTO</div>
-          <div class="restaurant-info">
-            <p>Av. Principal 123 - Lima</p>
-            <p>RUC: 20123456789 | Tlf: (01) 456-7890</p>
-          </div>
-          <div class="divider">===============================</div>
-          <div class="ticket-info-grid">
-            <span>Ticket: #{{ pedidoSeleccionado.id }}</span>
-            <span>Fecha: {{ pedidoSeleccionado.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
-            <ng-container *ngIf="pedidoSeleccionado.tipoPedido === 'PARA_LLEVAR' || !pedidoSeleccionado.mesa; else ticketMesa">
-              <span>Tipo: PARA LLEVAR</span>
-              <span>Cliente: {{ pedidoSeleccionado.nombreCliente || 'Cliente' }}</span>
-            </ng-container>
-            <ng-template #ticketMesa>
-              <span>Mesa: {{ pedidoSeleccionado.mesa?.numero }}</span>
-            </ng-template>
-            <span *ngIf="pedidoSeleccionado.mozo?.nombre">Mozo: {{ pedidoSeleccionado.mozo.nombre }}</span>
-            <span>Estado: {{ pedidoSeleccionado.estado }}</span>
-          </div>
-          <div class="divider">-------------------------------</div>
+    <!-- BARRA LATERAL IZQUIERDA -->
+    <aside class="pos-sidebar no-print">
+      <!-- Modo Por Cobrar -->
+      <ng-container *ngIf="tabActiva === 'COBRAR'">
+        <header class="section-header">
+          <h2>Pedidos Listos</h2>
+          <span class="badge">{{ pedidos.length }} pendientes</span>
         </header>
 
-        <section class="ticket-body">
-          <table class="items-table-print">
+        <div class="orders-list">
+          <div *ngIf="pedidos.length === 0" class="empty-state">
+            <div class="icon">✨</div>
+            <p>No hay cobros pendientes</p>
+          </div>
+
+          <div class="order-item"
+               *ngFor="let pedido of pedidos"
+               [class.active]="pedidoSeleccionado?.id === pedido.id"
+               (click)="seleccionarPedido(pedido)">
+            <div class="order-info">
+              <span class="mesa-num" *ngIf="pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa; else mesaNum">
+                🛍️ {{ pedido.nombreCliente || 'Para Llevar' }}
+              </span>
+              <ng-template #mesaNum>
+                <span class="mesa-num">Mesa {{ pedido.mesa?.numero }}</span>
+              </ng-template>
+              <span class="pedido-id">
+                #{{ pedido.id }}{{ (pedido.tipoPedido === 'PARA_LLEVAR' || !pedido.mesa) ? ' · Para llevar' : '' }}
+              </span>
+            </div>
+            <div class="order-total">
+              S/ {{ pedido.total | number:'1.2-2' }}
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Modo Boletas Emitidas -->
+      <ng-container *ngIf="tabActiva === 'BOLETAS'">
+        <header class="section-header">
+          <h2>Boletas Emitidas</h2>
+          <span class="badge">{{ boletasFiltradas.length }}</span>
+        </header>
+
+        <div class="boletas-filters">
+          <div class="date-row">
+            <input type="date" class="filter-input" [(ngModel)]="fechaInicio" (change)="cargarBoletas()">
+            <input type="date" class="filter-input" [(ngModel)]="fechaFin" (change)="cargarBoletas()">
+          </div>
+          <input
+            type="text"
+            class="filter-input"
+            placeholder="🔍 Buscar #ticket, mesa o cliente..."
+            [(ngModel)]="busquedaBoleta">
+        </div>
+
+        <div class="orders-list">
+          <div *ngIf="boletasFiltradas.length === 0" class="empty-state">
+            <div class="icon">🧾</div>
+            <p>No se encontraron boletas en este rango</p>
+          </div>
+
+          <div class="order-item"
+               *ngFor="let b of boletasFiltradas"
+               [class.active]="boletaSeleccionada?.id === b.id"
+               (click)="seleccionarBoleta(b)">
+            <div class="order-info">
+              <span class="mesa-num" *ngIf="b.tipoPedido === 'PARA_LLEVAR' || !b.mesa; else boletaMesa">
+                🛍️ {{ b.nombreCliente || 'Para Llevar' }}
+              </span>
+              <ng-template #boletaMesa>
+                <span class="mesa-num">Mesa {{ b.mesa?.numero }}</span>
+              </ng-template>
+              <span class="pedido-id">
+                #{{ b.id }} · {{ (b.fechaCierre || b.fecha) | date:'dd/MM HH:mm' }} · {{ etiquetaMetodoPago(b.metodoPago) }}
+              </span>
+            </div>
+            <div class="order-total">
+              S/ {{ b.total | number:'1.2-2' }}
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </aside>
+
+    <!-- AREA PRINCIPAL: TICKET DE VENTA / BOLETA -->
+    <main class="pos-main">
+      <div *ngIf="!ticketVisible" class="no-selection">
+        <div class="pos-logo">{{ tabActiva === 'BOLETAS' ? '🧾' : '💵' }}</div>
+        <h3>{{ tabActiva === 'BOLETAS' ? 'Selecciona una boleta para visualizar o reimprimir' : 'Selecciona un pedido para cobrar' }}</h3>
+        <p *ngIf="tabActiva === 'COBRAR'">Los pedidos que aparecen aquí ya han sido atendidos y están listos para el pago final.</p>
+        <p *ngIf="tabActiva === 'BOLETAS'">Consulta el detalle de ventas cerradas y reimprime copias cuando lo necesites.</p>
+      </div>
+
+      <div *ngIf="ticketVisible" class="ticket-container">
+        <div class="ticket-card">
+          <header class="ticket-header">
+            <div class="brand">RESTOBAR GUSTO</div>
+            <div class="restaurant-info">
+              <p>Av. Principal 123 - Lima</p>
+              <p>RUC: 20123456789 | Tlf: (01) 456-7890</p>
+            </div>
+            <div class="divider">===============================</div>
+            <div class="ticket-info-grid">
+              <span>Ticket: #{{ ticketVisible.id }}</span>
+              <span>Fecha: {{ (ticketVisible.fechaCierre || ticketVisible.fecha) | date:'dd/MM/yyyy HH:mm' }}</span>
+              <ng-container *ngIf="ticketVisible.tipoPedido === 'PARA_LLEVAR' || !ticketVisible.mesa; else ticketMesa">
+                <span>Tipo: PARA LLEVAR</span>
+                <span>Cliente: {{ ticketVisible.nombreCliente || 'Cliente' }}</span>
+              </ng-container>
+              <ng-template #ticketMesa>
+                <span>Mesa: {{ ticketVisible.mesa?.numero }}</span>
+              </ng-template>
+              <span *ngIf="ticketVisible.mozo?.nombre">Mozo: {{ ticketVisible.mozo.nombre }}</span>
+              <span>Pago: {{ etiquetaMetodoPago(tabActiva === 'COBRAR' ? metodoPagoSeleccionado : ticketVisible.metodoPago) }}</span>
+              <span>Estado: {{ ticketVisible.estado === 'CERRADO' ? 'PAGADO (COPIA)' : ticketVisible.estado }}</span>
+            </div>
+            <div class="divider">-------------------------------</div>
+          </header>
+
+          <section class="ticket-body">
+            <table class="items-table-print">
+              <thead>
+                <tr>
+                  <th align="left">DESCRIPCION</th>
+                  <th align="center">CNT</th>
+                  <th align="right">SUBT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of detalles[ticketVisible.id]">
+                  <td>{{ item.menuItem?.nombre }}</td>
+                  <td align="center">{{ item.cantidad }}</td>
+                  <td align="right">{{ (item.precio * item.cantidad) | number:'1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <footer class="ticket-footer">
+            <div class="divider">-------------------------------</div>
+            <div class="summary-line-print">
+              <span>OP. GRAVADA</span>
+              <span>S/ {{ (ticketVisible.total / 1.18) | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-line-print">
+              <span>I.G.V. (18%)</span>
+              <span>S/ {{ (ticketVisible.total - (ticketVisible.total / 1.18)) | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-line-print total-line">
+              <span>TOTAL {{ ticketVisible.estado === 'CERRADO' ? 'PAGADO' : 'A PAGAR' }}</span>
+              <span>S/ {{ ticketVisible.total | number:'1.2-2' }}</span>
+            </div>
+            <div class="divider">===============================</div>
+            <div class="thanks-msg">
+              <p>¡Gracias por su preferencia!</p>
+            </div>
+          </footer>
+        </div>
+
+        <!-- Controles solo en Por Cobrar -->
+        <div class="payment-methods no-print" *ngIf="tabActiva === 'COBRAR'">
+          <p>Método de Pago</p>
+          <div class="methods-grid">
+            <button
+              type="button"
+              class="method-btn"
+              [class.active]="metodoPagoSeleccionado === 'EFECTIVO'"
+              (click)="metodoPagoSeleccionado = 'EFECTIVO'">
+              💵 Efectivo
+            </button>
+            <button
+              type="button"
+              class="method-btn"
+              [class.active]="metodoPagoSeleccionado === 'TARJETA'"
+              (click)="metodoPagoSeleccionado = 'TARJETA'">
+              💳 Tarjeta
+            </button>
+            <button
+              type="button"
+              class="method-btn"
+              [class.active]="metodoPagoSeleccionado === 'YAPE_PLIN'"
+              (click)="metodoPagoSeleccionado = 'YAPE_PLIN'">
+              📱 Yape/Plin
+            </button>
+          </div>
+        </div>
+
+        <div class="ticket-actions no-print">
+          <button class="btn-print" (click)="imprimirTicket()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            {{ tabActiva === 'BOLETAS' ? 'Reimprimir Boleta' : 'Imprimir Ticket' }}
+          </button>
+        </div>
+
+        <button
+          class="btn-confirm-pay no-print"
+          *ngIf="tabActiva === 'COBRAR'"
+          (click)="cerrarPedido(ticketVisible.id)">
+          Confirmar Cobro ({{ etiquetaMetodoPago(metodoPagoSeleccionado) }})
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- TAB 3: CIERRE DE CAJA (ARQUEO) -->
+  <div class="cierre-container" *ngIf="tabActiva === 'CIERRE'">
+    <div class="cierre-inner">
+      <header class="cierre-header">
+        <div>
+          <h2>Cierre de Caja y Arqueo</h2>
+          <p *ngIf="resumenCaja">
+            Turno desde {{ resumenCaja.fechaInicio | date:'dd/MM/yyyy HH:mm' }}
+            <span *ngIf="resumenCaja.cajaAbierta && resumenCaja.usuarioApertura"> · Abierta por {{ resumenCaja.usuarioApertura }}</span>
+          </p>
+        </div>
+        <span class="caja-status-pill" [class.open]="resumenCaja?.cajaAbierta">
+          {{ resumenCaja?.cajaAbierta ? '🟢 Caja abierta' : '⚪ Turno sin apertura manual' }}
+        </span>
+      </header>
+
+      <div class="caja-alert success" *ngIf="mensajeCaja">{{ mensajeCaja }}</div>
+
+      <div class="caja-alert warn" *ngIf="(resumenCaja?.pedidosPorCobrar || 0) > 0 || (resumenCaja?.pedidosEnCocina || 0) > 0">
+        ⚠️ Atención: hay <strong>{{ resumenCaja?.pedidosPorCobrar || 0 }}</strong> pedido(s) por cobrar y
+        <strong>{{ resumenCaja?.pedidosEnCocina || 0 }}</strong> en cocina antes de cerrar caja.
+      </div>
+
+      <!-- Apertura rápida de caja (opcional) -->
+      <div class="open-box-card" *ngIf="resumenCaja && !resumenCaja.cajaAbierta">
+        <div>
+          <strong>Fondo inicial de caja (sencillo)</strong>
+          <p>Opcional: registra con cuánto efectivo iniciaste el turno para cuadrar el cajón.</p>
+        </div>
+        <div class="open-box-actions">
+          <input type="number" min="0" step="0.50" class="filter-input" [(ngModel)]="montoApertura" placeholder="S/ 0.00" style="width: 130px;">
+          <button class="btn-open-caja" (click)="abrirCaja()" [disabled]="procesandoCaja">Abrir Caja</button>
+        </div>
+      </div>
+
+      <!-- KPIs de ventas del turno -->
+      <div class="cierre-kpis" *ngIf="resumenCaja">
+        <div class="kpi-box">
+          <span class="kpi-label">💵 Efectivo</span>
+          <strong class="kpi-value">S/ {{ resumenCaja.totalEfectivo | number:'1.2-2' }}</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">💳 Tarjeta</span>
+          <strong class="kpi-value">S/ {{ resumenCaja.totalTarjeta | number:'1.2-2' }}</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">📱 Yape / Plin</span>
+          <strong class="kpi-value">S/ {{ resumenCaja.totalYapePlin | number:'1.2-2' }}</strong>
+        </div>
+        <div class="kpi-box highlight">
+          <span class="kpi-label">💰 Total Ventas ({{ resumenCaja.cantidadPedidos }} boletas)</span>
+          <strong class="kpi-value">S/ {{ resumenCaja.totalVentas | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <!-- Panel de Arqueo -->
+      <div class="arqueo-card" *ngIf="resumenCaja">
+        <h3>Cuadre de Efectivo en Cajón</h3>
+        <div class="arqueo-grid">
+          <div class="arqueo-summary">
+            <div class="arqueo-line">
+              <span>Fondo inicial</span>
+              <strong>S/ {{ (resumenCaja.cajaAbierta ? resumenCaja.montoInicial : montoApertura) | number:'1.2-2' }}</strong>
+            </div>
+            <div class="arqueo-line">
+              <span>+ Ventas en efectivo</span>
+              <strong>S/ {{ resumenCaja.totalEfectivo | number:'1.2-2' }}</strong>
+            </div>
+            <div class="arqueo-line expected">
+              <span>Efectivo esperado en caja</span>
+              <strong>S/ {{ efectivoEsperadoCalculado | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <div class="arqueo-form">
+            <label>Efectivo contado físicamente (S/)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.10"
+              class="filter-input big-input"
+              [(ngModel)]="efectivoContado"
+              placeholder="Ej: 350.00">
+
+            <div class="diff-box" *ngIf="diferenciaPreview !== null"
+                 [class.exact]="diferenciaPreview === 0"
+                 [class.short]="diferenciaPreview < 0"
+                 [class.over]="diferenciaPreview > 0">
+              <span *ngIf="diferenciaPreview === 0">✅ Cuadre exacto (S/ 0.00)</span>
+              <span *ngIf="diferenciaPreview < 0">⚠️ Faltante: -S/ {{ (-diferenciaPreview) | number:'1.2-2' }}</span>
+              <span *ngIf="diferenciaPreview > 0">ℹ️ Sobrante: +S/ {{ diferenciaPreview | number:'1.2-2' }}</span>
+            </div>
+
+            <label>Observaciones (opcional)</label>
+            <input
+              type="text"
+              class="filter-input"
+              [(ngModel)]="observacionesCierre"
+              placeholder="Ej: Todo conforme, retiro para compras...">
+
+            <button class="btn-confirm-pay" (click)="registrarCierreCaja()" [disabled]="procesandoCaja">
+              🔒 {{ procesandoCaja ? 'Registrando cierre...' : 'Confirmar Cierre de Caja' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial de cierres -->
+      <div class="historial-card">
+        <h3>Historial de Cierres</h3>
+        <div class="table-scroll">
+          <table class="cierre-table">
             <thead>
               <tr>
-                <th align="left">DESCRIPCION</th>
-                <th align="center">CNT</th>
-                <th align="right">SUBT</th>
+                <th>Fecha Cierre</th>
+                <th>Responsable</th>
+                <th>Boletas</th>
+                <th>Total Ventas</th>
+                <th>Esperado (Efec.)</th>
+                <th>Contado</th>
+                <th>Diferencia</th>
+                <th>Obs.</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let item of detalles[pedidoSeleccionado.id]">
-                <td>{{ item.menuItem?.nombre }}</td>
-                <td align="center">{{ item.cantidad }}</td>
-                <td align="right">{{ (item.precio * item.cantidad) | number:'1.2-2' }}</td>
+              <tr *ngFor="let c of historialCierres">
+                <td>{{ c.fechaCierre | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ c.usuarioCierre?.nombre || '—' }}</td>
+                <td>{{ c.cantidadPedidos }}</td>
+                <td><strong>S/ {{ c.totalVentasSistema | number:'1.2-2' }}</strong></td>
+                <td>S/ {{ c.efectivoEsperado | number:'1.2-2' }}</td>
+                <td>S/ {{ c.efectivoContado | number:'1.2-2' }}</td>
+                <td>
+                  <span class="diff-pill"
+                        [class.exact]="c.diferenciaEfectivo === 0"
+                        [class.short]="c.diferenciaEfectivo < 0"
+                        [class.over]="c.diferenciaEfectivo > 0">
+                    {{ c.diferenciaEfectivo === 0 ? 'Cuadra' : (c.diferenciaEfectivo > 0 ? '+S/ ' + (c.diferenciaEfectivo | number:'1.2-2') : '-S/ ' + ((-c.diferenciaEfectivo) | number:'1.2-2')) }}
+                  </span>
+                </td>
+                <td class="obs-cell">{{ c.observaciones || '—' }}</td>
+              </tr>
+              <tr *ngIf="historialCierres.length === 0">
+                <td colspan="8" style="text-align: center; color: #94a3b8; padding: 24px;">
+                  Aún no hay cierres de caja registrados.
+                </td>
               </tr>
             </tbody>
           </table>
-        </section>
-
-        <footer class="ticket-footer">
-          <div class="divider">-------------------------------</div>
-          <div class="summary-line-print">
-            <span>OP. GRAVADA</span>
-            <span>S/ {{ (pedidoSeleccionado.total / 1.18) | number:'1.2-2' }}</span>
-          </div>
-          <div class="summary-line-print">
-            <span>I.G.V. (18%)</span>
-            <span>S/ {{ (pedidoSeleccionado.total - (pedidoSeleccionado.total / 1.18)) | number:'1.2-2' }}</span>
-          </div>
-          <div class="summary-line-print total-line">
-            <span>TOTAL A PAGAR</span>
-            <span>S/ {{ pedidoSeleccionado.total | number:'1.2-2' }}</span>
-          </div>
-          <div class="divider">===============================</div>
-          <div class="thanks-msg">
-            <p>¡Gracias por su preferencia!</p>
-          </div>
-        </footer>
-      </div> <!-- Fin de ticket-card -->
-
-      <div class="payment-methods no-print">
-        <p>Método de Pago</p>
-        <div class="methods-grid">
-          <button class="method-btn active">💵 Efectivo</button>
-          <button class="method-btn">💳 Tarjeta</button>
-          <button class="method-btn">📱 Yape/Plin</button>
         </div>
       </div>
-
-      <div class="ticket-actions no-print">
-        <button class="btn-print" (click)="imprimirTicket()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          Imprimir Ticket
-        </button>
-      </div>
-
-      <button class="btn-confirm-pay no-print" (click)="cerrarPedido(pedidoSeleccionado.id)">
-        Confirmar y Cerrar Pedido
-      </button>
     </div>
-  </main>
-
+  </div>
 </div>

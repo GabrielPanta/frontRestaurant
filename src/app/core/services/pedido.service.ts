@@ -93,8 +93,16 @@ export class PedidoService {
     return this.http.get<any[]>(`${this.apiUrl}/${pedidoId}/detalles`);
   }
 
-  cerrarPedido(id: number) {
-    return this.http.put(`${this.apiUrl}/${id}/cerrar`, {});
+  cerrarPedido(id: number, metodoPago?: string) {
+    const options = metodoPago ? { params: { metodoPago } } : {};
+    return this.http.put(`${this.apiUrl}/${id}/cerrar`, {}, options);
+  }
+
+  boletasPorRango(inicio?: string, fin?: string) {
+    const params: any = {};
+    if (inicio) params.inicio = inicio;
+    if (fin) params.fin = fin;
+    return this.http.get<any[]>(`${this.apiUrl}/boletas`, { params });
   }
 
   cancelarPedido(id: number) {

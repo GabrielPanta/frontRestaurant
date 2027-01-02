@@ -14,7 +14,7 @@
       <!-- ADMIN -->
       <ng-container *ngIf="(role$ | async)==='ADMIN'">
         <p class="section">Administración</p>
-        <a routerLink="/admin" routerLinkActive="active" title="Panel">
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" title="Panel">
           <span class="m-icon">🏠</span>
           <span class="m-label" *ngIf="!sidebarCollapsed">Panel</span>
         </a>
@@ -83,22 +83,31 @@
         </a>
       </ng-container>
     </nav>
-  </aside>
 
-  <!-- Main -->
-  <div class="main">
-    <header class="topbar">
-      <div class="left">
-        <button class="mobile-menu" (click)="toggleSidebar()">☰</button>
-        <div class="welcome">
-          <span class="email">{{ email }}</span>
-          <span class="role">{{ role$ | async }}</span>
+    <!-- Información de usuario y cierre de sesión al pie del sidebar -->
+    <div class="sidebar-footer">
+      <div class="user-card" [title]="email + ' (' + (role$ | async) + ')'">
+        <div class="user-avatar">
+          {{ (email || 'U').charAt(0).toUpperCase() }}
+        </div>
+        <div class="user-info">
+          <span class="user-email">{{ email }}</span>
+          <span class="user-role">{{ role$ | async }}</span>
         </div>
       </div>
 
-      <button class="logout" (click)="logout()">Cerrar sesión</button>
-    </header>
+      <button class="sidebar-logout" (click)="logout()" title="Cerrar sesión">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        <span class="logout-label">Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
 
+  <!-- Botón flotante solo en móvil -->
+  <button class="mobile-menu-fab" (click)="toggleSidebar()" aria-label="Abrir menú">☰</button>
+
+  <!-- Main -->
+  <div class="main">
     <section class="content">
       <router-outlet></router-outlet>
     </section>

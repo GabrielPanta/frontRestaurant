@@ -1,5 +1,5 @@
 .kds-container {
-  min-height: calc(100vh - 72px);
+  min-height: 100vh;
   background-color: #0c1120;
   padding: 24px;
   color: #f8fafc;
